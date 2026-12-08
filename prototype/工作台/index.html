@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>工作台 - 极沛LIMS</title>
+    <link rel="icon" href="../assets/favicon.ico" />
+    <link rel="stylesheet" href="../assets/prototype.css" />
+    <link rel="stylesheet" href="../assets/app.css" />
+    <link rel="stylesheet" href="../assets/workbench.css" />
+  </head>
+  <body data-active="workbench">
+    <main class="app-main">
+      <div class="proto-content wb-page">
+        <section class="wb-hero">
+          <div class="wb-hero-main">
+            <h2 class="wb-hero-title">欢迎回来，管理员</h2>
+            <p class="wb-hero-desc" id="wb-summary"></p>
+          </div>
+          <div class="wb-hero-date" id="wb-date"></div>
+        </section>
+
+        <section class="wb-stats" id="wb-stats" aria-label="原型概览"></section>
+
+        <section class="wb-panel">
+          <div class="wb-panel-head">
+            <h3 class="wb-panel-title">需求原型</h3>
+            <span class="wb-panel-desc">按菜单日期批次分类，点击进入对应页面</span>
+          </div>
+          <div class="wb-grid" id="wb-grid"></div>
+        </section>
+      </div>
+    </main>
+
+    <script src="../assets/menu.js"></script>
+    <script src="../assets/chrome.js"></script>
+    <script src="../assets/workbench.js"></script>
+  </body>
+</html>

@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>采样点管理 - 极沛LIMS</title>
+    <link rel="icon" href="../assets/favicon.ico" />
+    <link rel="stylesheet" href="../assets/prototype.css" />
+    <link rel="stylesheet" href="../assets/app.css" />
+    <link rel="stylesheet" href="../assets/customer.css" />
+    <link rel="stylesheet" href="../assets/sampling.css" />
+  </head>
+  <body data-active="sampling-points">
+    <main class="app-main">
+      <div class="proto-content">
+        <section class="page-surface sampling-page-surface">
+          <div class="page-head">
+            <div>
+              <div class="sampling-backline">
+                <a class="back-link" href="sampling-samples.html" target="_top">
+                  <svg
+                    class="ico"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m15 18-6-6 6-6" />
+                  </svg>
+                  返回采样样品登记
+                </a>
+              </div>
+              <h1 class="page-title">采样点管理</h1>
+            </div>
+            <div class="page-head-actions">
+              <button type="button" class="btn btn-default" id="btn-export-points">
+                导出
+              </button>
+              <button type="button" class="btn btn-primary" id="btn-add-point">
+                <svg
+                  class="ico"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 5v14" />
+                  <path d="M5 12h14" />
+                </svg>
+                新增采样点
+              </button>
+            </div>
+          </div>
+
+          <div class="page-body">
+            <div class="sampling-filter-panel">
+              <div class="sampling-filter-grid">
+                <label class="sampling-filter-field is-keyword">
+                  <span>关键词</span>
+                  <input
+                    id="point-keyword"
+                    class="ui-input"
+                    type="search"
+                    placeholder="采样点编号、名称、默认样品"
+                    autocomplete="off"
+                  />
+                </label>
+                <div class="sampling-filter-field">
+                  <span>采样区域</span>
+                  <select
+                    class="ui-select sampling-filter-select"
+                    id="point-area-filter"
+                    data-filter="area"
+                    aria-label="采样区域"
+                  ></select>
+                </div>
+                <div class="sampling-filter-field">
+                  <span>生产线</span>
+                  <select
+                    class="ui-select sampling-filter-select"
+                    id="point-line-filter"
+                    data-filter="line"
+                    aria-label="生产线"
+                  ></select>
+                </div>
+                <div class="sampling-filter-field">
+                  <span>状态</span>
+                  <select
+                    class="ui-select sampling-filter-select"
+                    id="point-status-filter"
+                    data-filter="status"
+                    aria-label="状态"
+                  ></select>
+                </div>
+              </div>
+              <div class="sampling-filter-foot">
+                <button type="button" class="btn btn-default" id="btn-point-reset">
+                  重置
+                </button>
+                <button type="button" class="btn btn-primary" id="btn-point-query">
+                  搜索
+                </button>
+              </div>
+            </div>
+
+
+            <div class="table-wrap sampling-table-wrap" id="points-table-wrap">
+              <table class="sampling-table points-table">
+                <thead>
+                  <tr>
+                    <th class="col-index">序号</th>
+                    <th data-sort-key="code">采样点编号</th>
+                    <th data-sort-key="name">采样点名称</th>
+                    <th>采样区域</th>
+                    <th>车间/工段/班组</th>
+                    <th>生产线</th>
+                    <th>默认样品名称</th>
+                    <th>授权登记员</th>
+                    <th>状态</th>
+                    <th data-sort-key="updatedAt">最后更新</th>
+                    <th class="col-actions">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="points-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="table-footer sampling-table-footer">
+              <div id="points-total">共 0 个点位</div>
+              <div class="pager">
+                <select id="points-page-size" aria-label="每页条数">
+                  <option value="10" selected>10 条/页</option>
+                  <option value="20">20 条/页</option>
+                  <option value="50">50 条/页</option>
+                </select>
+                <div class="pager-btns" id="points-pager"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <div class="modal-overlay" id="point-auth-modal">
+      <div class="modal modal-auth" role="dialog" aria-modal="true">
+        <div class="modal-head">
+          <div>
+            <h3 id="point-auth-title">采样点授权</h3>
+            <p class="modal-subtitle" id="point-auth-subtitle"></p>
+          </div>
+          <button type="button" class="modal-close" data-close aria-label="关闭">
+            ×
+          </button>
+        </div>
+        <div class="modal-body auth-modal-body">
+          <div class="auth-search-wrap">
+            <input
+              type="search"
+              class="ui-input"
+              id="auth-user-search"
+              placeholder="搜索姓名 / 部门 / 班组"
+              autocomplete="off"
+            />
+          </div>
+          <div class="auth-org-hint" id="auth-org-hint"></div>
+          <div class="auth-org-tree" id="point-auth-org"></div>
+          <div class="auth-selected-panel">
+            <div class="auth-selected-head">
+              <span>已选登记员</span>
+              <b id="auth-selected-count">0</b>
+            </div>
+            <div class="auth-selected-list" id="auth-selected-list"></div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-default" data-close>取消</button>
+          <button type="button" class="btn btn-primary" id="btn-save-auth">
+            保存授权
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="../assets/menu.js"></script>
+    <script src="../assets/chrome.js"></script>
+    <script src="../assets/ui.js"></script>
+    <script src="../assets/sampling-store.js"></script>
+    <script src="../assets/sampling-common.js"></script>
+    <script src="../assets/sampling-points.js"></script>
+  </body>
+</html>

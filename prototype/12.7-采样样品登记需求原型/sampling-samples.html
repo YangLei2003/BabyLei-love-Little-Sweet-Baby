@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>采样样品登记 - 极沛LIMS</title>
+    <link rel="icon" href="../assets/favicon.ico" />
+    <link rel="stylesheet" href="../assets/prototype.css" />
+    <link rel="stylesheet" href="../assets/app.css" />
+    <link rel="stylesheet" href="../assets/customer.css" />
+    <link rel="stylesheet" href="../assets/sampling.css" />
+  </head>
+  <body data-active="sampling-samples">
+    <main class="app-main">
+      <div class="proto-content">
+        <section class="page-surface sampling-page-surface sampling-list-surface">
+          <div class="page-head sampling-page-head">
+            <div>
+              <h1 class="page-title">采样样品登记</h1>
+            </div>
+          </div>
+
+          <div class="page-body">
+            <div class="sampling-tabs-row">
+              <div class="sampling-tabs" role="tablist" aria-label="采样样品状态">
+                <button
+                  type="button"
+                  class="sampling-tab is-active"
+                  data-tab="pending"
+                  role="tab"
+                  aria-selected="true"
+                >
+                  待处理
+                  <span class="tab-count" id="tab-count-pending">0</span>
+                </button>
+                <button
+                  type="button"
+                  class="sampling-tab"
+                  data-tab="processed"
+                  role="tab"
+                  aria-selected="false"
+                >
+                  已处理
+                  <span class="tab-count" id="tab-count-processed">0</span>
+                </button>
+              </div>
+              <div class="sampling-toolbar">
+                <button type="button" class="btn btn-default" id="btn-export">
+                  导出
+                </button>
+                <button type="button" class="btn btn-primary" data-open-register>
+                  <svg
+                    class="ico"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 5v14" />
+                    <path d="M5 12h14" />
+                  </svg>
+                  登记样品
+                </button>
+              </div>
+            </div>
+
+            <div class="sampling-filter-panel">
+              <div class="sampling-filter-grid">
+                <label class="sampling-filter-field is-keyword">
+                  <span>关键词</span>
+                  <input
+                    id="filter-keyword"
+                    class="ui-input"
+                    type="search"
+                    placeholder="样品编号、名称、采样点、模板"
+                    autocomplete="off"
+                  />
+                </label>
+                <div class="sampling-filter-field">
+                  <span>状态</span>
+                  <select
+                    class="ui-select sampling-filter-select"
+                    id="status-filter"
+                    data-filter="status"
+                    aria-label="状态"
+                  ></select>
+                </div>
+                <div class="sampling-filter-field">
+                  <span>登记方式</span>
+                  <select
+                    class="ui-select sampling-filter-select"
+                    id="mode-filter"
+                    data-filter="mode"
+                    aria-label="登记方式"
+                  ></select>
+                </div>
+                <div class="sampling-filter-field">
+                  <span>采样区域</span>
+                  <select
+                    class="ui-select sampling-filter-select"
+                    id="area-filter"
+                    data-filter="area"
+                    aria-label="采样区域"
+                  ></select>
+                </div>
+                <div class="sampling-filter-field is-date">
+                  <span>采样时间</span>
+                  <div class="date-range" id="date-range">
+                    <input
+                      id="filter-date-range"
+                      class="ui-input date-range-input"
+                      type="text"
+                      placeholder="选择日期范围"
+                      readonly
+                      autocomplete="off"
+                    />
+                    <div class="date-range-pop" id="date-range-pop" hidden>
+                      <div class="date-range-pop-row">
+                        <input
+                          id="filter-date-from"
+                          class="ui-input"
+                          type="date"
+                          aria-label="开始日期"
+                        />
+                        <span class="date-range-sep">~</span>
+                        <input
+                          id="filter-date-to"
+                          class="ui-input"
+                          type="date"
+                          aria-label="结束日期"
+                        />
+                      </div>
+                      <div class="date-range-pop-actions">
+                        <button
+                          type="button"
+                          class="text-action"
+                          data-range-clear
+                        >
+                          清空
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-primary"
+                          data-range-ok
+                        >
+                          确定
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="sampling-filter-field">
+                  <span>班次</span>
+                  <select
+                    class="ui-select sampling-filter-select"
+                    id="shift-filter"
+                    data-filter="shift"
+                    aria-label="班次"
+                  ></select>
+                </div>
+                <div class="sampling-filter-field">
+                  <span>领域</span>
+                  <select
+                    class="ui-select sampling-filter-select"
+                    id="domain-filter"
+                    data-filter="domain"
+                    aria-label="领域"
+                  ></select>
+                </div>
+                <div class="sampling-filter-actions">
+                  <button type="button" class="btn btn-default" id="btn-reset">
+                    重置
+                  </button>
+                  <button type="button" class="btn btn-primary" id="btn-query">
+                    搜索
+                  </button>
+                  <button type="button" class="text-action" id="btn-more">
+                    <span id="btn-more-label">展开</span>
+                    <svg
+                      class="ico"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="sampling-more-filters" id="more-filters" hidden>
+                <div class="sampling-filter-grid">
+                  <div class="sampling-filter-field is-workshop">
+                    <span>车间/工段/班组</span>
+                    <select
+                      class="ui-select sampling-filter-select"
+                      id="workshop-filter"
+                      data-filter="workshop"
+                      aria-label="车间/工段/班组"
+                    ></select>
+                  </div>
+                  <div class="sampling-filter-field">
+                    <span>生产线</span>
+                    <select
+                      class="ui-select sampling-filter-select"
+                      id="line-filter"
+                      data-filter="line"
+                      aria-label="生产线"
+                    ></select>
+                  </div>
+                  <label class="sampling-filter-field">
+                    <span>检测项目</span>
+                    <input
+                      id="filter-item"
+                      class="ui-input"
+                      type="search"
+                      placeholder="项目名称"
+                      autocomplete="off"
+                    />
+                  </label>
+                  <div class="sampling-filter-field">
+                    <span>检测科室</span>
+                    <select
+                      class="ui-select sampling-filter-select"
+                      id="lab-filter"
+                      data-filter="lab"
+                      aria-label="检测科室"
+                    ></select>
+                  </div>
+                  <label class="sampling-filter-field">
+                    <span>登样人</span>
+                    <input
+                      id="filter-registered-by"
+                      class="ui-input"
+                      type="search"
+                      placeholder="姓名或自动登样"
+                      autocomplete="off"
+                    />
+                  </label>
+                  <label class="sampling-filter-field">
+                    <span>登样部门</span>
+                    <input
+                      id="filter-registered-dept"
+                      class="ui-input"
+                      type="search"
+                      placeholder="部门关键字"
+                      autocomplete="off"
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <div class="sampling-filter-foot" id="filter-foot" hidden></div>
+            </div>
+
+            <div class="sampling-batchbar" id="batchbar" hidden>
+              <div class="sampling-batchbar-main">
+                <strong>已选 <span id="selected-count">0</span> 条</strong>
+                <span class="sampling-selection-hint" id="selection-hint"></span>
+              </div>
+              <div class="sampling-batchbar-actions">
+                <button
+                  type="button"
+                  class="btn btn-default"
+                  id="btn-batch-submit"
+                  hidden
+                >
+                  批量提交
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-default"
+                  id="btn-batch-delete"
+                  hidden
+                >
+                  批量删除
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-default"
+                  id="btn-batch-withdraw"
+                  hidden
+                >
+                  批量撤回
+                </button>
+                <button type="button" class="text-action" id="btn-clear-selection">
+                  取消选择
+                </button>
+              </div>
+            </div>
+
+            <div class="table-wrap sampling-table-wrap" id="sampling-table-wrap">
+              <table class="sampling-table">
+                <thead>
+                  <tr>
+                    <th class="col-check">
+                      <input
+                        type="checkbox"
+                        id="check-all"
+                        aria-label="全选当前页"
+                      />
+                    </th>
+                    <th class="col-index">序号</th>
+                    <th class="col-sample-no" data-sort-key="sampleNo">样品编号</th>
+                    <th class="col-status" data-sort-key="status">状态</th>
+                    <th class="col-sample-name" data-sort-key="sampleName">样品名称</th>
+                    <th class="col-method">登记方式</th>
+                    <th class="col-time" data-sort-key="registeredAt">登样时间</th>
+                    <th class="col-dept">登样部门</th>
+                    <th class="col-point">采样点</th>
+                    <th class="col-line">生产线</th>
+                    <th class="col-area">采样区域</th>
+                    <th class="col-workshop">车间</th>
+                    <th class="col-person">登样人</th>
+                    <th class="col-lab">检测科室</th>
+                    <th class="col-items">检测项目</th>
+                    <th class="col-shift">班次</th>
+                    <th class="col-actions">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="sampling-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="table-footer sampling-table-footer">
+              <div id="sampling-total">共 0 条</div>
+              <div class="pager">
+                <select id="sampling-page-size" aria-label="每页条数">
+                  <option value="10">10 条/页</option>
+                  <option value="20" selected>20 条/页</option>
+                  <option value="50">50 条/页</option>
+                </select>
+                <div class="pager-btns" id="sampling-pager"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <div class="drawer-overlay" id="sampling-detail-drawer">
+      <div class="drawer-mask"></div>
+      <aside class="drawer drawer-xwide" role="dialog" aria-modal="true">
+        <div class="drawer-head">
+          <div class="drawer-head-main">
+            <h3 id="sampling-detail-title">样品详情</h3>
+            <div class="drawer-entity-name" id="sampling-detail-subtitle"></div>
+          </div>
+          <button
+            type="button"
+            class="modal-close"
+            data-close-drawer
+            aria-label="关闭"
+          >
+            ×
+          </button>
+        </div>
+        <div class="drawer-body" id="sampling-detail-body"></div>
+        <div class="drawer-foot" id="sampling-detail-foot"></div>
+      </aside>
+    </div>
+
+    <div
+      class="modal-overlay sampling-register-overlay"
+      id="sampling-register-modal"
+      aria-hidden="true"
+    >
+      <div
+        class="modal sampling-register-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="sampling-register-modal-title"
+      >
+        <div class="modal-head sampling-register-modal-head">
+          <div class="sampling-register-modal-heading">
+            <h3 id="sampling-register-modal-title">登记采样样品</h3>
+            <span class="register-status-pill" id="sampling-register-modal-status"
+              >新建登记</span
+            >
+          </div>
+          <button
+            type="button"
+            class="modal-close"
+            data-close-register
+            aria-label="关闭登记弹窗"
+          >
+            ×
+          </button>
+        </div>
+        <iframe
+          class="sampling-register-frame"
+          id="sampling-register-frame"
+          title="登记采样样品"
+          src="about:blank"
+        ></iframe>
+      </div>
+    </div>
+
+    <script src="../assets/menu.js"></script>
+    <script src="../assets/chrome.js"></script>
+    <script src="../assets/ui.js"></script>
+    <script src="../assets/sampling-store.js"></script>
+    <script src="../assets/sampling-common.js"></script>
+    <script src="../assets/sampling-list.js"></script>
+  </body>
+</html>

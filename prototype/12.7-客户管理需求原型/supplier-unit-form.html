@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>新增供应商 - 极沛LIMS</title>
+    <link rel="icon" href="../assets/favicon.ico" />
+    <link rel="stylesheet" href="../assets/prototype.css" />
+    <link rel="stylesheet" href="../assets/app.css" />
+    <link rel="stylesheet" href="../assets/customer.css" />
+  </head>
+  <body data-active="supplier-units" data-page-label="新增供应商">
+    <main class="app-main">
+      <div class="proto-content">
+        <section class="page-surface customer-page-surface form-page-surface">
+          <div class="subpage-head">
+            <div class="subpage-head-row">
+              <div>
+                <div class="subpage-title-line">
+                  <a class="back-link" href="supplier-units.html" target="_top" id="supplier-back">
+                    <svg
+                      class="ico"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m15 18-6-6 6-6" />
+                    </svg>
+                    返回
+                  </a>
+                  <h1 class="subpage-title" id="supplier-form-title">新增供应商</h1>
+                  <span class="page-kicker">12.7 需求增量</span>
+                </div>
+                <p class="subpage-note">
+                  维护供应商基本信息、五类供应商类别和资质文件；一个供应商可同时供多类物资。
+                </p>
+              </div>
+              <button
+                type="button"
+                class="text-action"
+                id="supplier-change-records"
+                hidden
+              >
+                变更记录
+              </button>
+            </div>
+          </div>
+
+          <div id="supplier-memory-hint"></div>
+
+          <section class="form-section">
+            <div class="section-head">
+              <div class="section-title-wrap">
+                <h2 class="section-title">基本信息</h2>
+                <span class="section-subtitle">供应商主档、类别与合作状态</span>
+              </div>
+            </div>
+            <div id="supplier-reference-tip"></div>
+            <div class="adaptive-form-grid" style="margin-top: 14px">
+              <div class="field full" id="field-supplier-code" hidden>
+                <div class="field-label">供应商编号</div>
+                <div class="field-control">
+                  <div class="readonly-value" id="supplier-code-value">--</div>
+                  <div class="field-help">系统生成，修改时只读</div>
+                </div>
+              </div>
+              <div class="field span-2" id="field-supplier-name">
+                <label class="field-label" for="supplier-name">
+                  供应商名称 <span class="field-required">*</span>
+                </label>
+                <div class="field-control">
+                  <input
+                    id="supplier-name"
+                    class="ui-input"
+                    type="text"
+                    maxlength="100"
+                    placeholder="请输入供应商全称"
+                  />
+                  <div class="field-error" data-supplier-error="name"></div>
+                </div>
+              </div>
+              <div class="field span-2" id="field-supplier-credit">
+                <label class="field-label" for="supplier-credit">
+                  统一社会信用代码 <span class="field-required">*</span>
+                </label>
+                <div class="field-control">
+                  <input
+                    id="supplier-credit"
+                    class="ui-input"
+                    type="text"
+                    maxlength="18"
+                    placeholder="18 位数字或大写字母"
+                  />
+                  <div class="field-error" data-supplier-error="creditCode"></div>
+                </div>
+              </div>
+              <div class="field full" id="field-supplier-categories">
+                <div class="field-label">
+                  供应商类别 <span class="field-required">*</span>
+                </div>
+                <div class="field-control">
+                  <div class="segmented form-segmented" id="supplier-category-group">
+                    <button type="button" class="segment" data-value="仪器设备类">仪器设备类</button>
+                    <button type="button" class="segment" data-value="试剂耗材类">试剂耗材类</button>
+                    <button type="button" class="segment" data-value="服务类">服务类</button>
+                    <button type="button" class="segment" data-value="特种设备与危化品">特种设备与危化品</button>
+                    <button type="button" class="segment" data-value="标准物质类">标准物质类</button>
+                  </div>
+                  <div class="field-error" data-supplier-error="categories"></div>
+                  <div id="supplier-legacy-note"></div>
+                </div>
+              </div>
+              <div class="field">
+                <div class="field-label">供应商等级</div>
+                <div class="field-control">
+                  <div class="segmented form-segmented" id="supplier-level-group">
+                    <button type="button" class="segment" data-value="A 级">A 级</button>
+                    <button type="button" class="segment" data-value="B 级">B 级</button>
+                    <button type="button" class="segment" data-value="C 级">C 级</button>
+                  </div>
+                </div>
+              </div>
+              <div class="field">
+                <div class="field-label">
+                  合作状态 <span class="field-required">*</span>
+                </div>
+                <div class="field-control">
+                  <div class="segmented form-segmented" id="supplier-coop-group">
+                    <button type="button" class="segment" data-value="合作中">合作中</button>
+                    <button type="button" class="segment" data-value="暂停合作">暂停合作</button>
+                    <button type="button" class="segment" data-value="终止合作">终止合作</button>
+                  </div>
+                  <div class="field-error" data-supplier-error="coopStatus"></div>
+                </div>
+              </div>
+              <div class="field">
+                <div class="field-label">
+                  系统状态 <span class="field-required">*</span>
+                </div>
+                <div class="field-control">
+                  <div class="segmented form-segmented" id="supplier-system-group">
+                    <button type="button" class="segment" data-value="启用">启用</button>
+                    <button type="button" class="segment" data-value="禁用">禁用</button>
+                  </div>
+                  <div class="field-error" data-supplier-error="systemStatus"></div>
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="supplier-contact">联系人</label>
+                <div class="field-control">
+                  <input
+                    id="supplier-contact"
+                    class="ui-input"
+                    type="text"
+                    maxlength="50"
+                    placeholder="请输入联系人姓名"
+                  />
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="supplier-phone">联系电话</label>
+                <div class="field-control">
+                  <input
+                    id="supplier-phone"
+                    class="ui-input"
+                    type="text"
+                    maxlength="30"
+                    placeholder="请输入联系电话"
+                  />
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="supplier-email">联系邮箱</label>
+                <div class="field-control">
+                  <input
+                    id="supplier-email"
+                    class="ui-input"
+                    type="text"
+                    maxlength="100"
+                    placeholder="请输入邮箱"
+                  />
+                  <div class="field-error" data-supplier-error="email"></div>
+                </div>
+              </div>
+              <div class="field full">
+                <label class="field-label" for="supplier-remark">备注</label>
+                <div class="field-control">
+                  <textarea
+                    id="supplier-remark"
+                    class="ui-textarea"
+                    maxlength="500"
+                    rows="2"
+                    placeholder="选填，最多 500 字"
+                  ></textarea>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <div class="section-head">
+              <div class="section-title-wrap">
+                <h2 class="section-title">资质文件</h2>
+                <span class="section-subtitle">许可证、营业执照等供应商资质</span>
+              </div>
+              <div class="upload-line">
+                <button type="button" class="btn btn-default" id="supplier-upload-btn">
+                  上传资质文件
+                </button>
+                <span class="upload-hint">一次可选择多个文件</span>
+                <input
+                  id="supplier-file-input"
+                  type="file"
+                  accept=".pdf,.png,.jpg,.jpeg,.doc,.docx"
+                  multiple
+                  hidden
+                />
+              </div>
+            </div>
+            <div class="edit-table-wrap">
+              <table class="edit-table attachment-table">
+                <thead>
+                  <tr>
+                    <th class="col-index">序号</th>
+                    <th class="file-name">文件名</th>
+                    <th>大小</th>
+                    <th>上传人</th>
+                    <th>上传时间</th>
+                    <th class="col-actions">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="supplier-file-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <div class="form-summary-bar">
+            <div class="form-summary" id="supplier-form-summary">请完善必填信息</div>
+            <div class="form-actions">
+              <button type="button" class="btn btn-primary" id="supplier-save" disabled>
+                保存
+              </button>
+              <button type="button" class="btn btn-default" id="supplier-cancel">
+                取消
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- 变更记录抽屉 -->
+    <div class="drawer-overlay" id="drawer-supplier-changes">
+      <div class="drawer-mask"></div>
+      <aside class="drawer drawer-medium" role="dialog" aria-modal="true">
+        <div class="drawer-head">
+          <div class="drawer-head-main">
+            <h3>变更记录</h3>
+            <div class="drawer-entity-name" id="supplier-change-name"></div>
+          </div>
+          <button
+            type="button"
+            class="modal-close"
+            data-close-drawer
+            aria-label="关闭"
+          >
+            ×
+          </button>
+        </div>
+        <div class="drawer-body" id="supplier-change-body"></div>
+        <div class="drawer-foot">
+          <button
+            type="button"
+            class="btn btn-default"
+            data-export-supplier-changes
+          >
+            导出
+          </button>
+          <button type="button" class="btn btn-default" data-close-drawer>
+            关闭
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <script>
+      if (new URLSearchParams(window.location.search).get('id')) {
+        document.body.dataset.pageLabel = '修改供应商';
+      }
+    </script>
+    <script src="../assets/menu.js"></script>
+    <script src="../assets/chrome.js"></script>
+    <script src="../assets/ui.js"></script>
+    <script src="../assets/customer-store.js"></script>
+    <script src="../assets/supplier-unit-form.js"></script>
+  </body>
+</html>

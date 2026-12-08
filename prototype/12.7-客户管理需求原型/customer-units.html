@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>委托单位管理 - 极沛LIMS</title>
+    <link rel="icon" href="../assets/favicon.ico" />
+    <link rel="stylesheet" href="../assets/prototype.css" />
+    <link rel="stylesheet" href="../assets/app.css" />
+    <link rel="stylesheet" href="../assets/customer.css" />
+  </head>
+  <body data-active="customer-units">
+    <main class="app-main">
+      <div class="proto-content">
+        <section class="page-surface customer-page-surface">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">
+                委托单位管理
+                <span class="page-kicker">12.7 需求增量</span>
+              </h1>
+              <p class="page-scope">
+                统一维护委托单位、业务联系人、合同记录与微信身份。
+              </p>
+            </div>
+          </div>
+
+          <div class="page-body">
+            <div class="list-filter-panel">
+              <div class="filter-row">
+                <div class="filter-field">
+                  <label for="filter-name">委托单位名称</label>
+                  <input
+                    id="filter-name"
+                    class="ui-input"
+                    type="text"
+                    placeholder="请输入名称"
+                  />
+                </div>
+                <div class="filter-field">
+                  <label for="filter-contact">业务联系人</label>
+                  <input
+                    id="filter-contact"
+                    class="ui-input"
+                    type="text"
+                    placeholder="请输入姓名"
+                  />
+                </div>
+                <div class="filter-field">
+                  <label for="filter-phone">联系电话</label>
+                  <input
+                    id="filter-phone"
+                    class="ui-input"
+                    type="text"
+                    placeholder="请输入电话"
+                  />
+                </div>
+                <div class="filter-actions-inline">
+                  <button type="button" class="btn btn-primary" id="btn-query">
+                    查询
+                  </button>
+                  <button type="button" class="btn btn-default" id="btn-reset">
+                    重置
+                  </button>
+                  <button type="button" class="text-action" id="btn-more">
+                    更多筛选
+                    <svg
+                      class="ico"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div class="filter-row">
+                <div class="filter-choice-line">
+                  <span class="filter-choice-label">单位类型</span>
+                  <div class="segmented filter-segments" id="type-filter">
+                    <button type="button" class="segment is-active" data-value="全部">全部</button>
+                    <button type="button" class="segment" data-value="国企">国企</button>
+                    <button type="button" class="segment" data-value="民企">民企</button>
+                    <button type="button" class="segment" data-value="外企">外企</button>
+                    <button type="button" class="segment" data-value="其他">其他</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="more-filter-panel" id="more-filter-panel" hidden>
+                <div class="filter-row">
+                  <div class="filter-choice-line">
+                    <span class="filter-choice-label">单位状态</span>
+                    <div class="segmented filter-segments" id="status-filter">
+                      <button type="button" class="segment is-active" data-value="全部">全部</button>
+                      <button type="button" class="segment" data-value="正常">正常</button>
+                      <button type="button" class="segment" data-value="已停用">已停用</button>
+                    </div>
+                  </div>
+                  <div class="filter-field">
+                    <label for="filter-date-from">登记时间</label>
+                    <input
+                      id="filter-date-from"
+                      class="ui-input date-input"
+                      type="datetime-local"
+                    />
+                    <span class="date-sep">至</span>
+                    <input
+                      id="filter-date-to"
+                      class="ui-input date-input"
+                      type="datetime-local"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="list-toolbar">
+              <div class="list-toolbar-title">
+                委托单位
+                <span class="muted">双击名称、联系人、电话可复制并回填筛选框</span>
+              </div>
+              <div class="toolbar-actions">
+                <button type="button" class="btn btn-default" id="btn-wechat">
+                  微信身份
+                </button>
+                <button type="button" class="btn btn-default" id="btn-export-customers">
+                  导出
+                </button>
+                <button type="button" class="btn btn-primary" id="btn-add-customer">
+                  <svg
+                    class="ico"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 5v14" />
+                    <path d="M5 12h14" />
+                  </svg>
+                  新增
+                </button>
+              </div>
+            </div>
+
+            <div class="table-wrap customer-table-wrap" id="customer-table-wrap">
+              <table class="customer-table">
+                <thead>
+                  <tr>
+                    <th class="col-index">序号</th>
+                    <th class="name-column" data-sort="name">
+                      委托单位名称 <span class="sort-indicator">↕</span>
+                    </th>
+                    <th>业务联系人</th>
+                    <th>联系电话</th>
+                    <th class="number-column" data-sort="contractCount">
+                      累计合同数 <span class="sort-indicator">↕</span>
+                    </th>
+                    <th class="number-column" data-sort="delegationCount">
+                      累计委托单数 <span class="sort-indicator">↕</span>
+                    </th>
+                    <th class="col-p1-extra">统一社会信用代码</th>
+                    <th class="col-p1-extra">单位类型</th>
+                    <th class="col-p2">登记人</th>
+                    <th class="col-p3">办公地址</th>
+                    <th class="col-p2">登记时间</th>
+                    <th class="col-actions">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="customer-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="table-footer">
+              <div id="customer-total">共 0 个单位</div>
+              <div class="pager">
+                <select id="customer-page-size" aria-label="每页条数">
+                  <option value="10">10 条/页</option>
+                  <option value="20" selected>20 条/页</option>
+                  <option value="50">50 条/页</option>
+                </select>
+                <div class="pager-btns" id="customer-pager"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- 合同记录抽屉 -->
+    <div class="drawer-overlay" id="drawer-contracts">
+      <div class="drawer-mask"></div>
+      <aside class="drawer drawer-wide" role="dialog" aria-modal="true">
+        <div class="drawer-head">
+          <div class="drawer-head-main">
+            <h3 id="contract-drawer-title">委托单位历史合同记录</h3>
+            <div class="drawer-entity-name" id="contract-drawer-unit"></div>
+          </div>
+          <div class="drawer-head-actions">
+            <button
+              type="button"
+              class="modal-close"
+              data-close-drawer
+              aria-label="关闭"
+            >
+              ×
+            </button>
+          </div>
+        </div>
+        <div class="drawer-body flush" id="contract-drawer-body"></div>
+        <div class="drawer-foot">
+          <button type="button" class="btn btn-default" data-close-drawer>
+            关闭
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 微信身份抽屉 -->
+    <div class="drawer-overlay" id="drawer-wechat">
+      <div class="drawer-mask"></div>
+      <aside class="drawer drawer-wide" role="dialog" aria-modal="true">
+        <div class="drawer-head">
+          <div class="drawer-head-main">
+            <h3>微信身份</h3>
+            <div class="drawer-entity-name">
+              查询客户与委托单位的微信绑定关系，解绑后保留历史记录。
+            </div>
+          </div>
+          <button
+            type="button"
+            class="modal-close"
+            data-close-drawer
+            aria-label="关闭"
+          >
+            ×
+          </button>
+        </div>
+        <div class="drawer-body flush" id="wechat-drawer-body"></div>
+        <div class="drawer-foot">
+          <button type="button" class="btn btn-default" data-close-drawer>
+            关闭
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <script src="../assets/menu.js"></script>
+    <script src="../assets/chrome.js"></script>
+    <script src="../assets/ui.js"></script>
+    <script src="../assets/customer-store.js"></script>
+    <script src="../assets/customer-units.js"></script>
+  </body>
+</html>

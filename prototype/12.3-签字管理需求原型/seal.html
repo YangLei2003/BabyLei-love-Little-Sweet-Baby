@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>签章管理 - 极沛LIMS</title>
+    <link rel="icon" href="../assets/favicon.ico" />
+    <link rel="stylesheet" href="../assets/prototype.css" />
+    <link rel="stylesheet" href="../assets/app.css" />
+  </head>
+  <body data-active="seal-manage">
+    <main class="app-main">
+      <div class="proto-content">
+        <section class="page-surface">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">签章管理</h1>
+              <p class="page-scope">
+                管理范围：工程管理部及全部下级部门
+              </p>
+            </div>
+          </div>
+
+          <div class="page-body">
+            <div class="filter-bar">
+              <div class="filter-item">
+                <label for="seal-dept-filter">所属部门</label>
+                <select id="seal-dept-filter">
+                  <option value="">全部可管理范围</option>
+                  <option value="工程管理部">工程管理部</option>
+                  <option value="工建室">工建室</option>
+                  <option value="民建室">民建室</option>
+                  <option value="技术部">技术部</option>
+                </select>
+              </div>
+              <div class="filter-item">
+                <label for="seal-remark-filter">备注</label>
+                <input
+                  id="seal-remark-filter"
+                  class="input-wide"
+                  type="text"
+                  placeholder="请输入备注"
+                />
+              </div>
+              <div class="filter-actions">
+                <button type="button" class="btn btn-primary" id="btn-seal-search">
+                  查询
+                </button>
+                <button type="button" class="btn btn-default" id="btn-seal-reset">
+                  重置
+                </button>
+                <button type="button" class="btn btn-primary btn-add" id="btn-add-seal">
+                  <svg
+                    class="ico"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 5v14" />
+                    <path d="M5 12h14" />
+                  </svg>
+                  新增签章
+                </button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th class="col-index">序号</th>
+                    <th>所属部门</th>
+                    <th>签章图片</th>
+                    <th>备注</th>
+                    <th>最后操作人</th>
+                    <th>最后更新时间</th>
+                    <th class="col-actions">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="seal-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="table-footer">
+              <div>共 <span id="seal-total">8</span> 枚</div>
+              <div class="pager">
+                <select id="seal-page-size">
+                  <option value="10">10 条/页</option>
+                  <option value="20" selected>20 条/页</option>
+                  <option value="50">50 条/页</option>
+                </select>
+                <div class="pager-btns" id="seal-pager"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- 新增 / 编辑签章 -->
+    <div class="modal-overlay" id="modal-seal">
+      <div class="modal modal-md" role="dialog" aria-modal="true">
+        <div class="modal-head">
+          <h3 id="seal-modal-title">新增签章</h3>
+          <button type="button" class="modal-close" data-close aria-label="关闭">
+            ×
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-row">
+            <label class="form-label required">所属部门</label>
+            <div class="form-control">
+              <select id="seal-dept">
+                <option value="">请选择管理范围内部门</option>
+                <option value="工程管理部">工程管理部</option>
+                <option value="工程管理部 / 工建室">工程管理部 / 工建室</option>
+                <option value="工程管理部 / 民建室">工程管理部 / 民建室</option>
+                <option value="工程管理部 / 技术部">工程管理部 / 技术部</option>
+              </select>
+              <div class="readonly-text" id="seal-dept-readonly" hidden></div>
+            </div>
+          </div>
+          <div class="form-row">
+            <label class="form-label required">签章图片</label>
+            <div class="form-control">
+              <button type="button" class="upload-box" id="seal-upload-box">
+                <svg
+                  class="ico"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <circle cx="9" cy="9" r="2" />
+                  <path d="m21 15-4.1-4.1a2 2 0 0 0-2.8 0L3 21" />
+                </svg>
+                <span>点击上传签章图片</span>
+                <small>支持 PNG，建议透明底，一次一张</small>
+              </button>
+              <input id="seal-file" type="file" accept="image/*" hidden />
+              <div class="upload-preview" id="seal-upload-preview" hidden>
+                <img id="seal-preview-img" alt="签章预览" />
+                <button type="button" class="link-btn link-danger" id="seal-remove-img">
+                  移除图片
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="form-row">
+            <label class="form-label" for="seal-remark">备注</label>
+            <div class="form-control">
+              <textarea
+                id="seal-remark"
+                maxlength="500"
+                rows="3"
+                placeholder="选填，最多 500 字，仅在签章管理和详情中展示"
+              ></textarea>
+              <div class="char-count"><span id="seal-remark-count">0</span>/500</div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-default" data-close>取消</button>
+          <button type="button" class="btn btn-primary" id="seal-save">保存</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 移动签章 -->
+    <div class="modal-overlay" id="modal-move">
+      <div class="modal modal-sm" role="dialog" aria-modal="true">
+        <div class="modal-head">
+          <h3>移动签章</h3>
+          <button type="button" class="modal-close" data-close aria-label="关闭">
+            ×
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-row">
+            <label class="form-label">当前所属部门</label>
+            <div class="form-control">
+              <div class="readonly-text" id="move-current">工程管理部 / 工建室</div>
+            </div>
+          </div>
+          <div class="form-row">
+            <label class="form-label required">目标所属部门</label>
+            <div class="form-control">
+              <select id="move-target">
+                <option value="">请选择管理范围内部门</option>
+                <option value="工程管理部">工程管理部</option>
+                <option value="工程管理部 / 工建室">工程管理部 / 工建室</option>
+                <option value="工程管理部 / 民建室">工程管理部 / 民建室</option>
+                <option value="工程管理部 / 技术部">工程管理部 / 技术部</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-tip">
+            移动后签章归属目标部门，业务可用范围随之变化；历史已盖章文件保留原章图和位置，不受影响。
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-default" data-close>取消</button>
+          <button type="button" class="btn btn-primary" id="move-confirm">移动</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 签章详情抽屉 -->
+    <div class="drawer-overlay" id="drawer-seal-detail">
+      <div class="drawer-mask"></div>
+      <aside class="drawer" role="dialog" aria-modal="true">
+        <div class="drawer-head">
+          <h3>签章详情</h3>
+          <button
+            type="button"
+            class="modal-close"
+            data-close-drawer
+            aria-label="关闭"
+          >
+            ×
+          </button>
+        </div>
+        <div class="drawer-body" id="seal-detail-body"></div>
+        <div class="drawer-foot">
+          <button type="button" class="btn btn-default" data-close-drawer>
+            关闭
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <script src="../assets/menu.js"></script>
+    <script src="../assets/chrome.js"></script>
+    <script src="../assets/ui.js"></script>
+    <script src="../assets/seal-page.js"></script>
+  </body>
+</html>

@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>登记模板管理 - 极沛LIMS</title>
+    <link rel="icon" href="../assets/favicon.ico" />
+    <link rel="stylesheet" href="../assets/prototype.css" />
+    <link rel="stylesheet" href="../assets/app.css" />
+    <link rel="stylesheet" href="../assets/customer.css" />
+    <link rel="stylesheet" href="../assets/sampling.css" />
+  </head>
+  <body data-active="sampling-templates">
+    <main class="app-main">
+      <div class="proto-content">
+        <section class="page-surface sampling-page-surface">
+          <div class="page-head">
+            <div>
+              <div class="sampling-backline">
+                <a class="back-link" href="sampling-samples.html" target="_top">
+                  <svg
+                    class="ico"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m15 18-6-6 6-6" />
+                  </svg>
+                  返回采样样品登记
+                </a>
+              </div>
+              <h1 class="page-title">登记模板管理</h1>
+            </div>
+            <div class="page-head-actions">
+              <button type="button" class="btn btn-default" id="btn-export-templates">
+                导出
+              </button>
+              <button type="button" class="btn btn-primary" id="btn-add-template">
+                <svg
+                  class="ico"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 5v14" />
+                  <path d="M5 12h14" />
+                </svg>
+                新增模板
+              </button>
+            </div>
+          </div>
+
+          <div class="page-body">
+            <div class="sampling-filter-panel">
+              <div class="sampling-filter-grid">
+                <label class="sampling-filter-field is-keyword">
+                  <span>关键词</span>
+                  <input
+                    id="template-keyword"
+                    class="ui-input"
+                    type="search"
+                    placeholder="模板编码、名称、默认样品"
+                    autocomplete="off"
+                  />
+                </label>
+                <div class="sampling-filter-field">
+                  <span>状态</span>
+                  <select
+                    class="ui-select sampling-filter-select"
+                    id="template-status-filter"
+                    data-filter="status"
+                    aria-label="状态"
+                  ></select>
+                </div>
+                <div class="sampling-filter-field">
+                  <span>领域</span>
+                  <select
+                    class="ui-select sampling-filter-select"
+                    id="template-domain-filter"
+                    data-filter="domain"
+                    aria-label="领域"
+                  ></select>
+                </div>
+                <div class="sampling-filter-field">
+                  <span>模板分类</span>
+                  <select
+                    class="ui-select sampling-filter-select"
+                    id="template-category-filter"
+                    data-filter="category"
+                    aria-label="模板分类"
+                  ></select>
+                </div>
+              </div>
+              <div class="sampling-filter-foot">
+                <button
+                  type="button"
+                  class="btn btn-default"
+                  id="btn-template-reset"
+                >
+                  重置
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  id="btn-template-query"
+                >
+                  搜索
+                </button>
+              </div>
+            </div>
+
+            <div class="table-wrap sampling-table-wrap" id="templates-table-wrap">
+              <table class="sampling-table templates-table">
+                <colgroup>
+                  <col style="width: 40px" />
+                  <col style="width: 78px" />
+                  <col style="width: 122px" />
+                  <col style="width: 140px" />
+                  <col style="width: 95px" />
+                  <col style="width: 145px" />
+                  <col style="width: 122px" />
+                  <col style="width: 101px" />
+                  <col style="width: 105px" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th class="col-index">序号</th>
+                    <th data-sort-key="code">模板编码</th>
+                    <th data-sort-key="name">模板名称</th>
+                    <th>领域 / 分类</th>
+                    <th>默认样品 / 科室</th>
+                    <th>关联采样点</th>
+                    <th>检测项目</th>
+                    <th data-sort-key="updatedAt">状态 / 更新</th>
+                    <th class="col-actions">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="templates-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="table-footer sampling-table-footer">
+              <div id="templates-total">共 0 个模板</div>
+              <div class="pager">
+                <select id="templates-page-size" aria-label="每页条数">
+                  <option value="10" selected>10 条/页</option>
+                  <option value="20">20 条/页</option>
+                  <option value="50">50 条/页</option>
+                </select>
+                <div class="pager-btns" id="templates-pager"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <div class="drawer-overlay" id="template-editor">
+      <div class="drawer-mask"></div>
+      <aside class="drawer drawer-template" role="dialog" aria-modal="true">
+        <div class="drawer-head">
+          <div class="drawer-head-main">
+            <h3 id="template-editor-title">新增登记模板</h3>
+          </div>
+          <div class="drawer-head-actions">
+            <span class="editor-status" id="template-editor-status">未启用</span>
+            <button
+              type="button"
+              class="modal-close"
+              data-close-drawer
+              aria-label="关闭"
+            >
+              ×
+            </button>
+          </div>
+        </div>
+        <div class="drawer-body template-editor-body">
+          <div class="editor-tabs" role="tablist">
+            <button type="button" class="editor-tab is-active" data-editor-tab="basic">
+              基本信息
+            </button>
+            <button type="button" class="editor-tab" data-editor-tab="items">
+              检测项目
+            </button>
+            <button type="button" class="editor-tab" data-editor-tab="fields">
+              字段配置
+            </button>
+          </div>
+
+          <div class="editor-pane editor-pane-basic" data-editor-pane="basic">
+            <section class="form-section">
+              <div class="section-head">
+                <div class="section-title-wrap">
+                  <h2 class="section-title">基本信息</h2>
+                </div>
+              </div>
+              <div class="sampling-form-grid sample-info-grid template-basic-grid">
+                <div class="field tpl-code-field">
+                  <label class="field-label" for="template-code"
+                    >模板编码 <span class="field-required">*</span></label
+                  >
+                  <input
+                    id="template-code"
+                    class="ui-input"
+                    type="text"
+                    maxlength="40"
+                    placeholder="如：TPL-XK-001"
+                  />
+                </div>
+                <div class="field tpl-name-field">
+                  <label class="field-label" for="template-name"
+                    >模板名称 <span class="field-required">*</span></label
+                  >
+                  <input
+                    id="template-name"
+                    class="ui-input"
+                    type="text"
+                    maxlength="80"
+                    placeholder="如：选二铜精矿-多元素分析"
+                  />
+                </div>
+                <div class="field tpl-domain-field">
+                  <label class="field-label" for="template-domain"
+                    >领域 <span class="field-required">*</span></label
+                  >
+                  <select id="template-domain" class="ui-select"></select>
+                </div>
+                <div class="field tpl-category-field">
+                  <label class="field-label" for="template-category"
+                    >模板分类 <span class="field-required">*</span></label
+                  >
+                  <select id="template-category" class="ui-select"></select>
+                </div>
+                <div class="field tpl-sample-field">
+                  <label class="field-label" for="template-default-sample"
+                    >默认样品名称 <span class="field-required">*</span></label
+                  >
+                  <input
+                    id="template-default-sample"
+                    class="ui-input"
+                    type="text"
+                    maxlength="60"
+                    placeholder="登记时预填，可修改"
+                  />
+                </div>
+                <div class="field tpl-qty-field">
+                  <label class="field-label" for="template-default-qty"
+                    >默认数量</label
+                  >
+                  <input
+                    id="template-default-qty"
+                    class="ui-input"
+                    type="number"
+                    min="1"
+                    step="1"
+                  />
+                </div>
+                <div class="field tpl-lab-field">
+                  <label class="field-label" for="template-lab">默认检测科室</label>
+                  <select id="template-lab" class="ui-select"></select>
+                </div>
+                <div class="field tpl-point-field">
+                  <div class="field-label">关联采样点</div>
+                  <button
+                    type="button"
+                    class="tpl-select-trigger"
+                    id="template-point-trigger"
+                  >
+                    <span
+                      class="tpl-select-value is-placeholder"
+                      id="template-point-summary"
+                      >请选择采样点</span
+                    >
+                    <span class="tpl-select-caret" aria-hidden="true">⌄</span>
+                  </button>
+                </div>
+                <div class="field tpl-photo-field">
+                  <div class="sample-photo-line">
+                    <span class="field-label">默认照片</span>
+                    <div class="photo-dropzone">
+                      <div class="photo-preview-grid">
+                        <div class="photo-preview-item" id="tpl-photo-preview" hidden>
+                          <img id="tpl-photo-img" alt="模板默认照片" />
+                          <button
+                            type="button"
+                            class="photo-remove"
+                            id="tpl-photo-clear"
+                            aria-label="移除照片"
+                          >
+                            ×
+                          </button>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        class="photo-upload-box sample-photo-upload"
+                        id="tpl-photo-upload"
+                      >
+                        <span class="photo-upload-icon">+</span>
+                        <span>上传照片</span>
+                      </button>
+                    </div>
+                    <input id="tpl-photo-input" type="file" accept="image/*" hidden />
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="form-section">
+              <div class="section-head">
+                <div class="section-title-wrap">
+                  <h2 class="section-title">其他</h2>
+                </div>
+                <label class="inline-switch section-state">
+                  <input type="checkbox" id="template-enabled" />
+                  <span class="switch-box"></span>
+                  <span>启用模板</span>
+                </label>
+              </div>
+              <div class="sampling-form-grid template-remark-grid">
+                <div class="field full">
+                  <label class="field-label" for="template-remark">检测要求</label>
+                  <textarea
+                    id="template-remark"
+                    class="ui-textarea"
+                    rows="2"
+                    maxlength="300"
+                    placeholder="填写检测要求说明"
+                  ></textarea>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <div class="editor-pane" data-editor-pane="items" hidden>
+            <div class="editor-pane-head">
+              <div class="template-item-head-actions">
+                <span class="editor-count" id="template-item-count">0 项</span>
+                <button
+                  type="button"
+                  class="btn btn-primary btn-compact"
+                  id="template-open-item-picker"
+                >
+                  选择检测项目
+                </button>
+              </div>
+            </div>
+            <div class="selected-item-table-wrap">
+              <table class="selected-item-table">
+                <thead>
+                  <tr>
+                    <th>检测分类</th>
+                    <th>检测项目</th>
+                    <th>检测方法</th>
+                    <th>检测依据</th>
+                    <th>默认科室</th>
+                    <th class="col-item-action">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="template-items-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="editor-pane" data-editor-pane="fields" hidden>
+            <div class="editor-pane-head">
+              <span class="editor-count" id="template-field-count">0 项显示</span>
+            </div>
+
+            <div class="field-config-block">
+              <h5>公共字段</h5>
+              <div class="field-config-table" id="template-public-fields"></div>
+            </div>
+            <div class="field-config-block">
+              <h5>可选基础字段</h5>
+              <div class="field-config-table has-default" id="template-optional-fields"></div>
+            </div>
+            <div class="field-config-block">
+              <h5>领域字段 · <span id="template-domain-label">选矿生产</span></h5>
+              <div class="field-config-table has-default" id="template-domain-fields"></div>
+            </div>
+          </div>
+        </div>
+        <div class="drawer-foot">
+          <button type="button" class="btn btn-default" data-close-drawer>取消</button>
+          <button type="button" class="btn btn-primary" id="template-save">
+            保存模板
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <div
+      class="modal-overlay item-picker-overlay template-item-picker-overlay"
+      id="template-item-picker-modal"
+      aria-hidden="true"
+    >
+      <div
+        class="modal modal-item-picker"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="template-item-picker-title"
+      >
+        <div class="modal-head">
+          <h3 id="template-item-picker-title">选择检测项目</h3>
+          <button type="button" class="modal-close" data-close aria-label="关闭">
+            ×
+          </button>
+        </div>
+        <div class="modal-body item-picker-modal-body">
+          <div class="item-picker-filter-bar">
+            <label class="item-picker-filter" for="template-item-filter-category">
+              <span>检测分类</span>
+              <select
+                class="ui-select"
+                id="template-item-filter-category"
+              ></select>
+            </label>
+            <label class="item-picker-filter" for="template-item-filter-item">
+              <span>检测项目</span>
+              <select class="ui-select" id="template-item-filter-item"></select>
+            </label>
+            <label class="item-picker-filter" for="template-item-filter-method">
+              <span>检测方法</span>
+              <select class="ui-select" id="template-item-filter-method"></select>
+            </label>
+          </div>
+          <div class="item-picker-list-wrap">
+            <table class="item-picker-table">
+              <thead>
+                <tr>
+                  <th class="col-check">
+                    <input
+                      type="checkbox"
+                      id="template-item-picker-select-all"
+                      aria-label="全选当前结果"
+                    />
+                  </th>
+                  <th>检测分类</th>
+                  <th>检测项目</th>
+                  <th>检测方法</th>
+                  <th>检测依据</th>
+                  <th>默认科室</th>
+                </tr>
+              </thead>
+              <tbody id="template-item-picker-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <span class="summary"
+            >本次新增
+            <strong id="template-item-picker-selected-count">0</strong> 项</span
+          >
+          <button type="button" class="btn btn-default" data-close>取消</button>
+          <button
+            type="button"
+            class="btn btn-primary"
+            id="template-item-picker-confirm"
+            disabled
+          >
+            加入检测项目
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="modal-overlay point-picker-overlay template-point-picker-overlay"
+      id="template-point-picker-modal"
+      aria-hidden="true"
+    >
+      <div
+        class="modal modal-point-picker"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="template-point-picker-title"
+      >
+        <div class="modal-head">
+          <h3 id="template-point-picker-title">采样点选择</h3>
+          <button type="button" class="modal-close" data-close aria-label="关闭">
+            ×
+          </button>
+        </div>
+        <div class="modal-body point-picker-modal-body">
+          <div class="source-filter-stack">
+            <div class="source-filter-grid" id="template-point-filters"></div>
+          </div>
+          <div class="source-list-toolbar">
+            <span>可用采样点 <b id="template-point-available">0</b></span>
+            <button type="button" class="text-action" id="btn-tpl-new-point">+ 新增采样点</button>
+          </div>
+          <div class="source-list-scroll">
+            <div class="source-picker-table source-point-table" id="template-point-options"></div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <span class="summary">已选 <strong id="template-point-count">0</strong> 项</span>
+          <button type="button" class="btn btn-default" data-close>取消</button>
+          <button type="button" class="btn btn-primary" id="template-point-confirm">确定</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="../assets/menu.js"></script>
+    <script src="../assets/chrome.js"></script>
+    <script src="../assets/ui.js"></script>
+    <script src="../assets/sampling-store.js"></script>
+    <script src="../assets/sampling-common.js"></script>
+    <script src="../assets/sampling-templates.js"></script>
+  </body>
+</html>

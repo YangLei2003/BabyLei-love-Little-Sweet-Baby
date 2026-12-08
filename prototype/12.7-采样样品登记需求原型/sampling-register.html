@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>登记采样样品 - 极沛LIMS</title>
+    <link rel="icon" href="../assets/favicon.ico" />
+    <link rel="stylesheet" href="../assets/prototype.css" />
+    <link rel="stylesheet" href="../assets/app.css" />
+    <link rel="stylesheet" href="../assets/customer.css" />
+    <link rel="stylesheet" href="../assets/sampling.css" />
+    <script>
+      if (new URLSearchParams(window.location.search).get('embed') === '1') {
+        document.documentElement.classList.add('register-embed');
+      }
+    </script>
+  </head>
+  <body data-active="sampling-samples" data-page-label="登记采样样品">
+    <main class="app-main">
+      <div class="proto-content">
+        <section class="page-surface sampling-page-surface register-page-surface">
+          <div class="subpage-head">
+            <div class="subpage-head-row">
+              <div>
+                <div class="subpage-title-line">
+                  <a class="back-link" href="sampling-samples.html" target="_top">
+                    <svg
+                      class="ico"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m15 18-6-6 6-6" />
+                    </svg>
+                    返回采样样品登记
+                  </a>
+                  <h1 class="subpage-title" id="register-title">登记采样样品</h1>
+                </div>
+              </div>
+              <span class="register-status-pill" id="register-status">新建登记</span>
+            </div>
+          </div>
+
+          <div class="memory-hint" id="memory-hint" hidden>
+            <span>已带入上次登记信息，请确认采样时间、数量和采样点后继续。</span>
+            <button type="button" class="text-action" id="btn-clear-memory">
+              清除带入
+            </button>
+          </div>
+
+          <div class="register-mode-grid" id="mode-switch" role="tablist">
+            <button
+              type="button"
+              class="register-mode-card is-active"
+              data-mode="temp"
+              role="tab"
+              aria-selected="true"
+            >
+              临时登记
+            </button>
+            <button
+              type="button"
+              class="register-mode-card"
+              data-mode="template"
+              role="tab"
+              aria-selected="false"
+            >
+              模板登记
+            </button>
+          </div>
+
+          <div class="register-layout">
+            <section class="register-picker-panel">
+              <div class="register-picker-head">
+                <div class="section-title-wrap">
+                  <h2 class="section-title" id="source-title">采样点选择</h2>
+                  <span class="section-subtitle" id="source-subtitle"
+                    >按采样区域、车间/工段/班组筛选</span
+                  >
+                </div>
+                <span class="section-state" id="source-state"></span>
+              </div>
+              <div id="source-panel"></div>
+            </section>
+
+            <section class="register-detail-panel">
+              <div class="register-selection-strip">
+                <div class="register-selection-main">
+                  <span class="register-selection-label" id="summary-mode-label"
+                    >临时登记</span
+                  >
+                  <strong id="summary-source">未选择采样点</strong>
+                </div>
+                <span class="summary-badge" id="summary-badge">待完善</span>
+              </div>
+              <div class="register-detail-scroll">
+
+              <section class="form-section">
+                <div class="section-head">
+                  <div class="section-title-wrap">
+                    <h2 class="section-title">样品信息</h2>
+                  </div>
+                  <span class="section-state" id="shift-state"></span>
+                </div>
+
+                <div class="sampling-form-grid sample-info-grid">
+                  <div class="field sample-name-field">
+                    <label class="field-label" for="sample-name"
+                      >样品名称
+                      <span class="field-required" id="req-sample-name">*</span></label
+                    >
+                    <input
+                      id="sample-name"
+                      class="ui-input"
+                      type="text"
+                      maxlength="80"
+                      placeholder="选择采样点或模板后自动带出，可修改"
+                    />
+                  </div>
+                  <div class="field quantity-field">
+                    <div class="field-label">
+                      数量
+                      <span class="field-required" id="req-quantity">*</span>
+                    </div>
+                    <div class="quantity-line">
+                      <button
+                        type="button"
+                        class="quantity-btn"
+                        id="btn-qty-minus"
+                        aria-label="减少数量"
+                      >
+                        −
+                      </button>
+                      <input
+                        id="quantity"
+                        class="ui-input quantity-input"
+                        type="number"
+                        min="1"
+                        step="1"
+                        inputmode="numeric"
+                      />
+                      <button
+                        type="button"
+                        class="quantity-btn"
+                        id="btn-qty-plus"
+                        aria-label="增加数量"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+                  <div class="sample-secondary-row">
+                    <div id="priority-field" class="priority-slot"></div>
+                    <div class="field shift-field">
+                      <div class="field-label">班次</div>
+                      <div class="readonly-value" id="shift-value">--</div>
+                    </div>
+                  </div>
+                  <div id="optional-fields" class="sampling-inline-fields"></div>
+                  <div class="field sampler-field">
+                    <label class="field-label" for="sampler-select"
+                      >采样人
+                      <span class="field-required" id="req-sampler" hidden
+                        >*</span
+                      ></label
+                    >
+                    <select class="ui-select" id="sampler-select"></select>
+                  </div>
+                  <div class="field sample-photo-field">
+                    <div class="sample-photo-line">
+                      <span class="field-label"
+                        >现场照片
+                        <span class="field-required" id="req-photos" hidden
+                          >*</span
+                        ></span
+                      >
+                      <div class="photo-dropzone">
+                        <div class="photo-preview-grid" id="photo-preview"></div>
+                        <button
+                          type="button"
+                          class="photo-upload-box sample-photo-upload"
+                          id="btn-photo-upload"
+                        >
+                          <span class="photo-upload-icon">+</span>
+                          <span>上传照片</span>
+                        </button>
+                      </div>
+                      <input
+                        id="photo-input"
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        hidden
+                      />
+                    </div>
+                  </div>
+                  <div id="optional-long-fields" class="sampling-inline-fields"></div>
+                  <div class="sample-info-last-row">
+                    <div class="field sampling-time-field">
+                      <label class="field-label" for="sampling-time"
+                        >采样时间
+                        <span class="field-required" id="req-sampling-time">*</span></label
+                      >
+                      <input
+                        id="sampling-time"
+                        class="ui-input date-input"
+                        type="datetime-local"
+                        step="60"
+                      />
+                    </div>
+                  </div>
+                  <div id="sample-source-fields" class="sample-source-fields">
+                    <div class="field source-area-field">
+                      <div class="field-label">采样区域</div>
+                      <div class="readonly-value" id="source-area">--</div>
+                    </div>
+                    <div class="field source-workshop-field">
+                      <div class="field-label">车间/工段/班组</div>
+                      <div class="readonly-value" id="source-workshop">--</div>
+                    </div>
+                    <div class="field source-line-field">
+                      <div class="field-label">生产线</div>
+                      <div class="readonly-value" id="source-line">--</div>
+                    </div>
+                    <div class="field source-point-field">
+                      <div class="field-label">采样点</div>
+                      <div class="readonly-value" id="source-point">--</div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="form-section" id="domain-section" hidden>
+                <div class="section-head">
+                  <div class="section-title-wrap">
+                    <h2 class="section-title">领域字段</h2>
+                  </div>
+                </div>
+                <div class="sampling-form-grid" id="domain-fields"></div>
+              </section>
+
+              <section class="form-section">
+                <div class="section-head">
+                  <div class="section-title-wrap">
+                    <h2 class="section-title">
+                      检测项目
+                      <span class="field-required" id="req-items" hidden>*</span>
+                    </h2>
+                  </div>
+                  <div class="item-section-controls">
+                    <span class="section-state" id="item-state"></span>
+                    <div class="item-picker-trigger" id="item-picker">
+                      <button
+                        type="button"
+                        class="btn btn-default btn-compact"
+                        id="btn-open-item-picker"
+                      >
+                        选择检测项目
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="selected-item-table-wrap">
+                  <table class="selected-item-table">
+                    <thead>
+                      <tr>
+                        <th>检测分类</th>
+                        <th>检测项目</th>
+                        <th>检测方法</th>
+                        <th>检测依据</th>
+                        <th>默认科室</th>
+                        <th class="col-item-action">操作</th>
+                      </tr>
+                    </thead>
+                    <tbody id="selected-items-body"></tbody>
+                  </table>
+                </div>
+
+              </section>
+              <section class="form-section">
+                <div class="section-head">
+                  <div class="section-title-wrap">
+                    <h2 class="section-title">其他信息</h2>
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="requirement">检测要求</label>
+                  <textarea
+                    id="requirement"
+                    class="ui-textarea"
+                    rows="2"
+                    maxlength="300"
+                    placeholder="填写本次检测或留存要求"
+                  ></textarea>
+                </div>
+              </section>
+              </div>
+              <div class="register-detail-footer">
+                <div class="register-foot-actions">
+                <a class="btn btn-default" id="btn-register-cancel" href="sampling-samples.html" target="_top">取消</a>
+                <button type="button" class="btn btn-default" id="btn-save-draft">
+                  保存草稿
+                </button>
+                <button type="button" class="btn btn-primary" id="btn-submit">
+                  提交
+                </button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <div
+      class="modal-overlay item-picker-overlay"
+      id="item-picker-modal"
+      aria-hidden="true"
+    >
+      <div
+        class="modal modal-item-picker"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="item-picker-title"
+      >
+        <div class="modal-head">
+          <h3 id="item-picker-title">选择检测项目</h3>
+          <button type="button" class="modal-close" data-close aria-label="关闭">
+            ×
+          </button>
+        </div>
+        <div class="modal-body item-picker-modal-body">
+          <div class="item-picker-filter-bar">
+            <label class="item-picker-filter" for="item-filter-category">
+              <span>检测分类</span>
+              <select
+                class="ui-select"
+                id="item-filter-category"
+              ></select>
+            </label>
+            <label class="item-picker-filter" for="item-filter-item">
+              <span>检测项目</span>
+              <select class="ui-select" id="item-filter-item"></select>
+            </label>
+            <label class="item-picker-filter" for="item-filter-method">
+              <span>检测方法</span>
+              <select class="ui-select" id="item-filter-method"></select>
+            </label>
+          </div>
+          <div class="item-picker-list-wrap">
+            <table class="item-picker-table">
+              <thead>
+                <tr>
+                  <th class="col-check">
+                    <input
+                      type="checkbox"
+                      id="item-picker-select-all"
+                      aria-label="全选当前结果"
+                    />
+                  </th>
+                  <th>检测分类</th>
+                  <th>检测项目</th>
+                  <th>检测方法</th>
+                  <th>检测依据</th>
+                  <th>默认科室</th>
+                </tr>
+              </thead>
+              <tbody id="item-picker-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <span class="summary"
+            >本次新增 <strong id="item-picker-selected-count">0</strong> 项</span
+          >
+          <button type="button" class="btn btn-default" data-close>取消</button>
+          <button
+            type="button"
+            class="btn btn-primary"
+            id="btn-confirm-item-picker"
+            disabled
+          >
+            加入检测项目
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="../assets/menu.js"></script>
+    <script src="../assets/chrome.js"></script>
+    <script src="../assets/ui.js"></script>
+    <script src="../assets/sampling-store.js"></script>
+    <script src="../assets/sampling-common.js"></script>
+    <script src="../assets/sampling-register.js"></script>
+  </body>
+</html>

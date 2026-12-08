@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>签字管理 - 极沛LIMS</title>
+    <link rel="icon" href="../assets/favicon.ico" />
+    <link rel="stylesheet" href="../assets/prototype.css" />
+    <link rel="stylesheet" href="../assets/app.css" />
+  </head>
+  <body data-active="signature-manage">
+    <main class="app-main">
+      <div class="proto-content">
+        <section class="page-surface">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">签字管理</h1>
+              <p class="page-scope">
+                管理范围：工程管理部及全部下级部门
+              </p>
+            </div>
+          </div>
+
+          <div class="page-body">
+            <div class="tabs-bar">
+              <div class="tabs" role="tablist">
+                <button type="button" class="tab is-active" data-tab="mine">
+                  我的签名
+                </button>
+                <button type="button" class="tab" data-tab="members">
+                  成员签名
+                </button>
+              </div>
+              <div class="tab-actions">
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  id="btn-add-signature"
+                  hidden
+                >
+                  <svg
+                    class="ico"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 5v14" />
+                    <path d="M5 12h14" />
+                  </svg>
+                  新增签名
+                </button>
+              </div>
+            </div>
+
+            <!-- 我的签名 -->
+            <div class="tab-panel" id="panel-mine">
+              <div class="sig-summary">
+                <div class="sig-field">
+                  <span class="sig-key">姓名</span>
+                  <span class="sig-val">张三</span>
+                </div>
+                <div class="sig-field">
+                  <span class="sig-key">账号</span>
+                  <span class="sig-val">zhangsan</span>
+                </div>
+                <div class="sig-field">
+                  <span class="sig-key">所属部门</span>
+                  <span class="sig-val">工程管理部 / 工建室</span>
+                </div>
+                <div class="sig-field">
+                  <span class="sig-key">签名来源</span>
+                  <span class="sig-val"><span class="tag tag-self">本人签名</span></span>
+                </div>
+              </div>
+
+              <div class="sig-card" id="my-signature-card">
+                <div class="sig-preview">
+                  <img id="my-signature-img" alt="我的签名" />
+                </div>
+                <div class="sig-side">
+                  <div class="sig-updated">最后更新时间：2026-12-04 10:20</div>
+                  <div class="sig-buttons">
+                    <button type="button" class="btn btn-default" id="btn-my-preview">
+                      查看原图
+                    </button>
+                    <button type="button" class="btn btn-default" id="btn-my-logs">
+                      操作记录
+                    </button>
+                    <button type="button" class="btn btn-default" id="btn-my-edit">
+                      修改签名
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-danger-ghost"
+                      id="btn-my-delete"
+                    >
+                      删除签名
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sig-empty" id="my-signature-empty" hidden>
+                <svg
+                  class="ico"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 20h9" />
+                  <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                </svg>
+                <div class="sig-empty-title">暂无签名</div>
+                <button type="button" class="btn btn-primary" id="btn-my-add">
+                  新增签名
+                </button>
+              </div>
+            </div>
+
+            <!-- 成员签名 -->
+            <div class="tab-panel" id="panel-members" hidden>
+              <div class="filter-bar">
+                <div class="filter-item">
+                  <label for="member-dept">所属部门</label>
+                  <select id="member-dept">
+                    <option value="">全部可管理范围</option>
+                    <option value="工程管理部">工程管理部</option>
+                    <option value="工建室">工建室</option>
+                    <option value="民建室">民建室</option>
+                    <option value="技术部">技术部</option>
+                  </select>
+                </div>
+                <div class="filter-item">
+                  <label for="member-name">姓名</label>
+                  <input id="member-name" type="text" placeholder="请输入姓名" />
+                </div>
+                <div class="filter-item">
+                  <label for="member-account">账号</label>
+                  <input
+                    id="member-account"
+                    type="text"
+                    placeholder="请输入账号"
+                  />
+                </div>
+                <div class="filter-actions">
+                  <button type="button" class="btn btn-primary" id="btn-member-search">
+                    查询
+                  </button>
+                  <button type="button" class="btn btn-default" id="btn-member-reset">
+                    重置
+                  </button>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th class="col-index">序号</th>
+                      <th>姓名</th>
+                      <th>账号</th>
+                      <th>所属部门</th>
+                      <th>签名预览</th>
+                      <th>来源</th>
+                      <th class="col-actions">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="member-tbody"></tbody>
+                </table>
+              </div>
+
+              <div class="table-footer">
+                <div>共 <span id="member-total">12</span> 人</div>
+                <div class="pager">
+                  <select id="member-page-size">
+                    <option value="10">10 条/页</option>
+                    <option value="20" selected>20 条/页</option>
+                    <option value="50">50 条/页</option>
+                  </select>
+                  <div class="pager-btns" id="member-pager"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- 新增 / 修改签名二维码 -->
+    <div class="modal-overlay" id="modal-qr">
+      <div class="modal modal-sm" role="dialog" aria-modal="true">
+        <div class="modal-head">
+          <h3 id="qr-title">新增签名</h3>
+          <button type="button" class="modal-close" data-close aria-label="关闭">
+            ×
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="qr-info">
+            <div class="qr-row">
+              <span class="qr-key">归属人</span>
+              <span class="qr-val" id="qr-name">张三</span>
+              <span class="tag tag-proxy" id="qr-proxy" hidden>管理员代签</span>
+            </div>
+            <div class="qr-row">
+              <span class="qr-key">账号</span>
+              <span class="qr-val" id="qr-account">zhangsan</span>
+            </div>
+            <div class="qr-row full">
+              <span class="qr-key">所属部门</span>
+              <span class="qr-val" id="qr-dept">工程管理部 / 工建室</span>
+            </div>
+          </div>
+          <div class="qr-box">
+            <img id="qr-img" alt="签名二维码" />
+          </div>
+          <p class="qr-note">
+            请使用手机扫码，在手机页面完成签名并提交。<br />
+            二维码不显示倒计时，提交成功后失效。
+          </p>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-default" id="qr-regenerate">
+            重新生成二维码
+          </button>
+          <button type="button" class="btn btn-default" data-close>取消</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 选择成员 -->
+    <div class="modal-overlay" id="modal-select-member">
+      <div class="modal modal-lg" role="dialog" aria-modal="true">
+        <div class="modal-head">
+          <h3>选择成员</h3>
+          <button type="button" class="modal-close" data-close aria-label="关闭">
+            ×
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="modal-filters">
+            <select id="candidate-dept">
+              <option value="">全部可管理范围</option>
+              <option value="工程管理部">工程管理部</option>
+              <option value="工建室">工建室</option>
+              <option value="民建室">民建室</option>
+              <option value="技术部">技术部</option>
+            </select>
+            <input id="candidate-name" type="text" placeholder="姓名" />
+            <input id="candidate-account" type="text" placeholder="账号" />
+            <button type="button" class="btn btn-primary" id="candidate-search">
+              查询
+            </button>
+            <button type="button" class="btn btn-default" id="candidate-reset">
+              重置
+            </button>
+          </div>
+          <div class="modal-table-wrap">
+            <table class="modal-table">
+              <thead>
+                <tr>
+                  <th class="col-check">选择</th>
+                  <th>姓名</th>
+                  <th>账号</th>
+                  <th>所属部门</th>
+                </tr>
+              </thead>
+              <tbody id="candidate-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <div class="summary">
+            已选择：<strong id="candidate-selected">--</strong>
+          </div>
+          <button type="button" class="btn btn-default" data-close>取消</button>
+          <button type="button" class="btn btn-primary" id="btn-next-qr" disabled>
+            下一步：扫码签名
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 详情抽屉 -->
+    <div class="drawer-overlay" id="drawer-detail">
+      <div class="drawer-mask"></div>
+      <aside class="drawer" role="dialog" aria-modal="true">
+        <div class="drawer-head">
+          <h3 id="detail-title">签名详情</h3>
+          <button
+            type="button"
+            class="modal-close"
+            data-close-drawer
+            aria-label="关闭"
+          >
+            ×
+          </button>
+        </div>
+        <div class="drawer-body" id="detail-body"></div>
+        <div class="drawer-foot">
+          <button type="button" class="btn btn-default" data-close-drawer>
+            关闭
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <script src="../assets/menu.js"></script>
+    <script src="../assets/chrome.js"></script>
+    <script src="../assets/ui.js"></script>
+    <script src="../assets/signature-page.js"></script>
+  </body>
+</html>

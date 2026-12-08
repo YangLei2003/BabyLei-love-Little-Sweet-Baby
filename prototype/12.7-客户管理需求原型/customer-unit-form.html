@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>新增委托单位 - 极沛LIMS</title>
+    <link rel="icon" href="../assets/favicon.ico" />
+    <link rel="stylesheet" href="../assets/prototype.css" />
+    <link rel="stylesheet" href="../assets/app.css" />
+    <link rel="stylesheet" href="../assets/customer.css" />
+  </head>
+  <body data-active="customer-units" data-page-label="新增委托单位">
+    <main class="app-main">
+      <div class="proto-content">
+        <section class="page-surface customer-page-surface form-page-surface">
+          <div class="subpage-head">
+            <div class="subpage-head-row">
+              <div>
+                <div class="subpage-title-line">
+                  <a class="back-link" href="customer-units.html" target="_top" id="btn-back">
+                    <svg
+                      class="ico"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m15 18-6-6 6-6" />
+                    </svg>
+                    返回
+                  </a>
+                  <h1 class="subpage-title" id="form-title">新增委托单位</h1>
+                  <span class="page-kicker">12.7 需求增量</span>
+                </div>
+                <p class="subpage-note">
+                  维护单位基本信息、多业务联系人、营业执照等附件；标签为星号的字段必填。
+                </p>
+              </div>
+              <button
+                type="button"
+                class="text-action"
+                id="btn-change-records"
+                hidden
+              >
+                变更记录
+              </button>
+            </div>
+          </div>
+
+          <div id="form-memory-hint"></div>
+
+          <section class="form-section">
+            <div class="section-head">
+              <div class="section-title-wrap">
+                <h2 class="section-title">基本信息</h2>
+                <span class="section-subtitle">单位主档与统一社会信用代码</span>
+              </div>
+            </div>
+
+            <div class="adaptive-form-grid">
+              <div class="field span-2" id="field-name">
+                <label class="field-label" for="unit-name">
+                  委托单位名称 <span class="field-required">*</span>
+                </label>
+                <div class="field-control">
+                  <input
+                    id="unit-name"
+                    class="ui-input"
+                    type="text"
+                    maxlength="100"
+                    placeholder="请输入委托单位全称"
+                  />
+                  <div class="field-error" data-error-for="name"></div>
+                </div>
+              </div>
+              <div class="field span-2" id="field-credit">
+                <label class="field-label" for="unit-credit">
+                  统一社会信用代码 <span class="field-required">*</span>
+                </label>
+                <div class="field-control">
+                  <input
+                    id="unit-credit"
+                    class="ui-input"
+                    type="text"
+                    maxlength="18"
+                    placeholder="18 位数字或大写字母"
+                  />
+                  <div class="field-error" data-error-for="creditCode"></div>
+                </div>
+              </div>
+              <div class="field span-2" id="field-type">
+                <div class="field-label">
+                  单位类型 <span class="field-required">*</span>
+                </div>
+                <div class="field-control">
+                  <div class="segmented form-segmented" id="unit-type-group">
+                    <button type="button" class="segment" data-value="国企">国企</button>
+                    <button type="button" class="segment" data-value="民企">民企</button>
+                    <button type="button" class="segment" data-value="外企">外企</button>
+                    <button type="button" class="segment" data-value="其他">其他</button>
+                  </div>
+                  <div class="field-error" data-error-for="unitType"></div>
+                </div>
+              </div>
+              <div class="field span-2" id="field-reg-address">
+                <label class="field-label" for="unit-reg-address">
+                  注册地址 <span class="field-required">*</span>
+                </label>
+                <div class="field-control">
+                  <input
+                    id="unit-reg-address"
+                    class="ui-input"
+                    type="text"
+                    maxlength="200"
+                    placeholder="请输入营业执照上的注册地址"
+                  />
+                  <div class="field-error" data-error-for="regAddress"></div>
+                </div>
+              </div>
+              <div class="field full">
+                <label class="field-label" for="unit-office-address">
+                  办公地址
+                </label>
+                <div class="field-control">
+                  <input
+                    id="unit-office-address"
+                    class="ui-input"
+                    type="text"
+                    maxlength="200"
+                    placeholder="请输入实际办公地址"
+                  />
+                </div>
+              </div>
+              <div class="field full">
+                <label class="field-label" for="unit-remark">备注</label>
+                <div class="field-control">
+                  <textarea
+                    id="unit-remark"
+                    class="ui-textarea"
+                    maxlength="500"
+                    rows="2"
+                    placeholder="选填，最多 500 字"
+                  ></textarea>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <div class="section-head">
+              <div class="section-title-wrap">
+                <h2 class="section-title">营业执照等附件</h2>
+                <span class="section-subtitle">支持 PDF、图片和 Word 文档</span>
+              </div>
+              <div class="upload-line">
+                <button type="button" class="btn btn-default" id="btn-upload-unit-file">
+                  上传附件
+                </button>
+                <span class="upload-hint">一次可选择多个文件</span>
+                <input
+                  id="unit-file-input"
+                  type="file"
+                  accept=".pdf,.png,.jpg,.jpeg,.doc,.docx"
+                  multiple
+                  hidden
+                />
+              </div>
+            </div>
+            <div class="edit-table-wrap">
+              <table class="edit-table attachment-table">
+                <thead>
+                  <tr>
+                    <th class="col-index">序号</th>
+                    <th class="file-name">文件名</th>
+                    <th>大小</th>
+                    <th>上传人</th>
+                    <th>上传时间</th>
+                    <th class="col-actions">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="unit-file-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <div class="section-head">
+              <div class="section-title-wrap">
+                <h2 class="section-title">业务联系人</h2>
+                <span class="section-subtitle">必须有且只有 1 个主联系人</span>
+              </div>
+              <button type="button" class="btn btn-default" id="btn-add-contact">
+                添加联系人
+              </button>
+            </div>
+            <div class="edit-table-wrap">
+              <table class="edit-table contact-table">
+                <thead>
+                  <tr>
+                    <th class="col-index">序号</th>
+                    <th>姓名</th>
+                    <th>职务</th>
+                    <th>手机号</th>
+                    <th>邮箱</th>
+                    <th class="col-primary">主联系人</th>
+                    <th class="col-actions">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="contact-tbody"></tbody>
+              </table>
+            </div>
+            <div class="field-error" id="contact-global-error"></div>
+          </section>
+
+          <div class="form-summary-bar">
+            <div class="form-summary" id="form-summary">请完善必填信息</div>
+            <div class="form-actions">
+              <button type="button" class="btn btn-primary" id="btn-save" disabled>
+                保存
+              </button>
+              <button type="button" class="btn btn-default" id="btn-cancel">
+                取消
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- 变更记录抽屉 -->
+    <div class="drawer-overlay" id="drawer-unit-changes">
+      <div class="drawer-mask"></div>
+      <aside class="drawer drawer-medium" role="dialog" aria-modal="true">
+        <div class="drawer-head">
+          <div class="drawer-head-main">
+            <h3>变更记录</h3>
+            <div class="drawer-entity-name" id="change-unit-name"></div>
+          </div>
+          <button
+            type="button"
+            class="modal-close"
+            data-close-drawer
+            aria-label="关闭"
+          >
+            ×
+          </button>
+        </div>
+        <div class="drawer-body" id="unit-change-body"></div>
+        <div class="drawer-foot">
+          <button
+            type="button"
+            class="btn btn-default"
+            data-export-unit-changes
+          >
+            导出
+          </button>
+          <button type="button" class="btn btn-default" data-close-drawer>
+            关闭
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <script>
+      if (new URLSearchParams(window.location.search).get('id')) {
+        document.body.dataset.pageLabel = '修改委托单位';
+      }
+    </script>
+    <script src="../assets/menu.js"></script>
+    <script src="../assets/chrome.js"></script>
+    <script src="../assets/ui.js"></script>
+    <script src="../assets/customer-store.js"></script>
+    <script src="../assets/customer-unit-form.js"></script>
+  </body>
+</html>
